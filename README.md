@@ -41,3 +41,18 @@ Built for [make.fun](https://make.fun) — competition `news-image-20261206`.
 `main.py` (Python 3.13, standard library only) copies the entry image to
 `/output/entry.png` (`$MAKEFUN_OUTPUT_DIR` overrides the output directory).
 It is deterministic: every run writes the same bytes.
+
+Before copying, the script validates the source image: it must exist,
+be non-empty, start with the PNG signature, and be no larger than
+1 MiB — and the copy is validated again after writing, so a broken
+source fails loudly instead of producing a bad entry. To test:
+
+```sh
+MAKEFUN_OUTPUT_DIR=/tmp/out1 python3 main.py
+MAKEFUN_OUTPUT_DIR=/tmp/out2 python3 main.py
+sha256sum /tmp/out1/entry.png /tmp/out2/entry.png
+```
+
+Both runs write byte-identical output (SHA-256
+`d941a3ac5d0fe7a417a1494658ce4b77478f8fefe0027df71354a1012a04bed4`),
+a 1024x1024 PNG that opens in any image viewer.
